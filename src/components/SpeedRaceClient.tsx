@@ -26,6 +26,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { playErrorSound, playKeyClick, playSuccessChime } from "@/lib/sound";
 import { LanguageCode } from "@/lib/types";
 import { HeroIcon } from "./CursorHero";
+import { CharacterPicker } from "./CharacterPicker";
 import { SupabaseNotice } from "./SupabaseNotice";
 
 interface Racer {
@@ -504,6 +505,10 @@ export function SpeedRaceClient() {
                 </div>
               </div>
 
+              <div className="mx-auto mt-7 max-w-2xl text-left">
+                <CharacterPicker />
+              </div>
+
               <button
                 type="button"
                 onClick={startBotRace}
@@ -644,7 +649,7 @@ export function SpeedRaceClient() {
                         style={{ backgroundColor: r.color }}
                       >
                         {r.isPlayer ? (
-                          <HeroIcon id={progress.settings.heroId} className="h-4 w-4" />
+                          <HeroIcon id={progress.settings.heroId} className="h-6 w-6" />
                         ) : (
                           <span className="text-[10px] font-extrabold">{r.name[0]}</span>
                         )}

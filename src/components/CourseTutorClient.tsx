@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Coins,
   Keyboard,
+  Lock,
   RotateCcw,
   Star,
   Target,
@@ -23,7 +24,7 @@ import { VirtualKeyboard } from "./VirtualKeyboard";
 import { TypingCaret } from "./CursorHero";
 
 export function CourseTutorClient({ course }: { course: TypingCourse }) {
-  const { progress, hydrated, updateSettings, recordExercise } = useProgress();
+  const { progress, hydrated, user, updateSettings, recordExercise } = useProgress();
 
   const flatExercises = useMemo(
     () =>
@@ -77,10 +78,15 @@ export function CourseTutorClient({ course }: { course: TypingCourse }) {
   }, [startedAt, doneSummary]);
 
   const elapsedSec = startedAt ? Math.max(0.5, (nowTick - startedAt) / 1000) : 0;
-  const liveWpm =
-    elapsedSec > 0 ? Math.max(0, Math.round(cursor / 5 / (elapsedSec / 60))) : 0;
-  const liveAccuracy =
-    keystrokes > 0
+  // Use exact completed values once finished so header badge and summary card always match
+  const liveWpm = doneSummary
+    ? doneSummary.wpm
+    : elapsedSec > 0
+      ? Math.max(0, Math.round(cursor / 5 / (elapsedSec / 60)))
+      : 0;
+  const liveAccuracy = doneSummary
+    ? doneSummary.accuracy
+    : keystrokes > 0
       ? Math.max(0, Math.min(100, Number((((keystrokes - errors) / keystrokes) * 100).toFixed(1))))
       : 100;
 
@@ -134,7 +140,7 @@ export function CourseTutorClient({ course }: { course: TypingCourse }) {
         );
         const star = true;
         const target = errors === 0;
-        const lightning = finalWpm >= current.exercise.targetWpm;
+        const lightning = finalWpm >= current.exercise.targetWpm && finalAcc >= 90;
         const coinsEarned =
           15 + (target ? 15 : 0) + (lightning ? 15 : 0) + Math.round(targetText.length / 10);
 
@@ -171,6 +177,52 @@ export function CourseTutorClient({ course }: { course: TypingCourse }) {
       setTimeout(() => setLastErrorChar(null), 220);
     }
   };
+
+  if (hydrated && !user) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
+        <div className="surface-card p-8 text-center sm:p-12">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--bg-amber-soft)] text-[var(--amber-600)] dark:text-[var(--amber-400)]">
+            <Lock className="h-7 w-7" />
+          </span>
+          <span className="eyebrow-pill mt-5">Account Required · 100% Free</span>
+          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+            Sign in to open <span className="text-[var(--amber-500)]">{course.shortTitle}</span>
+          </h1>
+          <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[var(--text-secondary)]">
+            Create a free account or log in to unlock all {course.lessons.length}{" "}
+            {course.lessons.length === 1 ? "lesson" : "lessons"} ({flatExercises.length}{" "}
+            {flatExercises.length === 1 ? "drill" : "drills"}), save your Star/Target/Lightning
+            badges, and sync your progress across devices.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href={`/login?next=${encodeURIComponent(`/courses/${course.slug}`)}`}
+              className="btn-pill-primary px-7 py-3 text-sm"
+            >
+              Log In to Continue
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href={`/signup?next=${encodeURIComponent(`/courses/${course.slug}`)}`}
+              className="btn-pill-secondary px-6 py-3 text-sm"
+            >
+              Sign Up Free
+            </Link>
+          </div>
+          <div className="mt-6">
+            <Link
+              href="/courses"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to Courses
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">

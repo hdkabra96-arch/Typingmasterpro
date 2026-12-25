@@ -21,6 +21,7 @@ import { useProgress } from "@/lib/progress-context";
 import { playBlastSound, playErrorSound, playKeyClick, playSuccessChime } from "@/lib/sound";
 import { LanguageCode } from "@/lib/types";
 import { HeroIcon } from "./CursorHero";
+import { CharacterPicker } from "./CharacterPicker";
 
 type Difficulty = "relaxed" | "normal" | "pro";
 
@@ -419,7 +420,7 @@ export function WordShooterClient() {
         )}
 
         {/* Stage */}
-        <div className="relative h-[430px] w-full overflow-hidden sm:h-[470px]">
+        <div className={`relative w-full overflow-hidden ${phase === "lobby" ? "min-h-[540px] py-8" : "h-[430px] sm:h-[470px]"}`}>
           {blastFlash && (
             <div className="pointer-events-none absolute inset-0 bg-[#E5A93F]/30 transition-opacity" />
           )}
@@ -473,10 +474,14 @@ export function WordShooterClient() {
                 </div>
               </div>
 
+              <div className="mt-6 w-full max-w-2xl">
+                <CharacterPicker dark />
+              </div>
+
               <button
                 type="button"
                 onClick={startGame}
-                className="btn-pill-primary mt-8 px-9 py-3.5 text-base"
+                className="btn-pill-primary mt-7 px-9 py-3.5 text-base"
               >
                 <Play className="h-4 w-4 fill-current" />
                 Start Mission
@@ -497,8 +502,8 @@ export function WordShooterClient() {
 
               {/* Amber defense barrier on the left */}
               <div className="pointer-events-none absolute inset-y-4 left-[7%] w-[2px] bg-gradient-to-b from-transparent via-[#E5A93F]/80 to-transparent" />
-              <div className="absolute left-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-2xl border border-[#E5A93F]/60 bg-[#D4912A]/20 shadow-lg backdrop-blur-sm">
-                <HeroIcon id={progress.settings.heroId} className="h-6 w-6" />
+              <div className="absolute left-2.5 top-1/2 flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-2xl border border-[#E5A93F]/70 bg-[#D4912A]/25 shadow-lg backdrop-blur-sm">
+                <HeroIcon id={progress.settings.heroId} className="h-9 w-9" />
               </div>
 
               {/* Word targets */}

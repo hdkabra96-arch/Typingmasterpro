@@ -15,12 +15,22 @@ import {
 
 const STORAGE_KEY = "typing-master-pro-state-v1";
 
-export const HERO_CATALOG: { id: CursorHeroId; name: string; cost: number; desc: string }[] = [
-  { id: "caret", name: "Amber Bar", cost: 0, desc: "Classic crisp typing caret" },
-  { id: "spark", name: "Golden Spark", cost: 0, desc: "Warm glowing focus orb" },
-  { id: "nib", name: "Fountain Nib", cost: 120, desc: "Editorial precision stylus" },
-  { id: "fox", name: "Swift Fox", cost: 250, desc: "Agile speed companion" },
-  { id: "crown", name: "Master Crown", cost: 500, desc: "For dedicated top typists" },
+export const HERO_CATALOG: {
+  id: CursorHeroId;
+  name: string;
+  cost: number;
+  desc: string;
+  tier: "Free" | "Rare" | "Epic" | "Legend";
+  accent: string;
+}[] = [
+  { id: "caret", name: "Amber Bar", cost: 0, desc: "Classic crisp typing caret", tier: "Free", accent: "#D4912A" },
+  { id: "spark", name: "Golden Spark", cost: 0, desc: "Warm glowing star runner", tier: "Free", accent: "#E5A93F" },
+  { id: "scout", name: "Pine Scout", cost: 0, desc: "Friendly forest bot", tier: "Free", accent: "#2D8A62" },
+  { id: "nib", name: "Fountain Nib", cost: 100, desc: "Scholar quill knight", tier: "Rare", accent: "#8C5811" },
+  { id: "fox", name: "Swift Fox", cost: 200, desc: "Agile dash sprinter", tier: "Rare", accent: "#D97724" },
+  { id: "owl", name: "Sage Owl", cost: 350, desc: "Precision night guardian", tier: "Epic", accent: "#6B4E9B" },
+  { id: "rocket", name: "Astro Jet", cost: 500, desc: "High-WPM turbo pilot", tier: "Epic", accent: "#2563EB" },
+  { id: "crown", name: "Master Crown", cost: 800, desc: "Grand champion emblem", tier: "Legend", accent: "#B45309" },
 ];
 
 const DEFAULT_PROGRESS: UserProgress = {
@@ -28,7 +38,7 @@ const DEFAULT_PROGRESS: UserProgress = {
   streakDays: 1,
   lastActiveDate: null,
   totalCharsTyped: 0,
-  unlockedHeroes: ["caret", "spark"],
+  unlockedHeroes: ["caret", "spark", "scout"],
   exerciseResults: {},
   testHistory: [],
   certificates: [],
@@ -107,9 +117,18 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<UserProgress>;
+        const mergedHeroes = Array.from(
+          new Set<CursorHeroId>([
+            "caret",
+            "spark",
+            "scout",
+            ...(Array.isArray(parsed.unlockedHeroes) ? parsed.unlockedHeroes : []),
+          ])
+        );
         const merged: UserProgress = {
           ...DEFAULT_PROGRESS,
           ...parsed,
+          unlockedHeroes: mergedHeroes,
           settings: {
             ...DEFAULT_PROGRESS.settings,
             ...(parsed.settings ?? {}),

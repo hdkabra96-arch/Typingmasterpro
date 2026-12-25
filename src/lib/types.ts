@@ -12,7 +12,15 @@ export type LanguageCode =
   | "tr"
   | "uk";
 
-export type CursorHeroId = "caret" | "spark" | "nib" | "fox" | "crown";
+export type CursorHeroId =
+  | "caret"
+  | "spark"
+  | "scout"
+  | "nib"
+  | "fox"
+  | "owl"
+  | "rocket"
+  | "crown";
 
 export type CertificateTier = "bronze" | "silver" | "gold" | "platinum";
 

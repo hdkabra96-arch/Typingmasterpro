@@ -22,8 +22,8 @@ import {
   LANGUAGE_OPTIONS,
   PASSAGES,
   Passage,
+  buildNonRepeatingText,
   pickPassage,
-  repeatPassageToLength,
 } from "@/lib/passages-data";
 import { LAYOUT_LABELS } from "@/lib/keyboard-data";
 import {
@@ -41,6 +41,7 @@ import {
   TestRecord,
 } from "@/lib/types";
 import { HeroIcon, TypingCaret } from "./CursorHero";
+import { CharacterPicker } from "./CharacterPicker";
 import { VirtualKeyboard } from "./VirtualKeyboard";
 import { WpmChart } from "./WpmChart";
 
@@ -91,6 +92,7 @@ export function TypingTestClient() {
   const inputRef = useRef<HTMLInputElement>(null);
   const textBoxRef = useRef<HTMLDivElement>(null);
   const activeCharRef = useRef<HTMLSpanElement>(null);
+  const lastLineTopRef = useRef<number>(-1);
   const startTimeRef = useRef<number | null>(null);
   const cursorRef = useRef(0);
   const errorsRef = useRef(0);
@@ -102,9 +104,9 @@ export function TypingTestClient() {
   }, [progress.settings.displayName]);
 
   const targetText = useMemo(() => {
-    const needed = durationSec === 60 ? 750 : durationSec === 120 ? 1300 : 2600;
-    return repeatPassageToLength(passage.text, needed);
-  }, [passage.text, durationSec]);
+    const needed = durationSec === 60 ? 750 : durationSec === 120 ? 1400 : 2800;
+    return buildNonRepeatingText(language, passage, needed);
+  }, [language, passage, durationSec]);
 
   const resetTest = useCallback(
     (nextPassage?: Passage, nextDuration?: 60 | 120 | 300) => {
@@ -126,7 +128,9 @@ export function TypingTestClient() {
       setLastResult(null);
       setIssuedCert(null);
       startTimeRef.current = null;
+      lastLineTopRef.current = -1;
       finishedRef.current = false;
+      if (textBoxRef.current) textBoxRef.current.scrollTop = 0;
       setTimeout(() => {
         inputRef.current?.focus();
       }, 20);
@@ -211,13 +215,17 @@ export function TypingTestClient() {
     return () => clearInterval(interval);
   }, [status, durationSec, finalizeTest, series]);
 
-  // Keep active character scrolled neatly inside the visible window
+  // Scroll ONLY when the active character moves to a new visual line (prevents jitter/reflow!)
   useEffect(() => {
     if (!activeCharRef.current || !textBoxRef.current) return;
     const container = textBoxRef.current;
     const el = activeCharRef.current;
     const offsetTop = el.offsetTop;
-    const targetScroll = Math.max(0, offsetTop - 68);
+    if (Math.abs(offsetTop - lastLineTopRef.current) < 4) return;
+    lastLineTopRef.current = offsetTop;
+    // Keep the active line comfortably on the second visible line
+    const lineHeight = 49;
+    const targetScroll = Math.max(0, offsetTop - lineHeight);
     container.scrollTo({ top: targetScroll, behavior: "smooth" });
   }, [cursor]);
 
@@ -361,9 +369,8 @@ export function TypingTestClient() {
     }
   };
 
-  // Render window slice for smooth performance even on 5-minute tests
-  const visibleEnd = Math.min(targetText.length, cursor + 340);
-  const visibleStart = Math.max(0, cursor - 180);
+  // Render full stable passage text so line wraps NEVER shift or jump while typing
+  const charsToRender = targetText;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
@@ -580,8 +587,7 @@ export function TypingTestClient() {
                 !passageReady ? "opacity-0" : !focused && status === "running" ? "opacity-45 blur-[1px]" : "opacity-100"
               }`}
             >
-              {Array.from(targetText.slice(visibleStart, visibleEnd)).map((ch, i) => {
-                const idx = visibleStart + i;
+              {Array.from(charsToRender).map((ch, idx) => {
                 const typed = typedMap[idx];
                 const isCurrent = idx === cursor;
 
@@ -855,14 +861,14 @@ export function TypingTestClient() {
       {/* Cursor Hero Picker Modal */}
       {heroModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <div className="surface-card w-full max-w-md p-6">
-            <div className="flex items-center justify-between">
+          <div className="surface-card w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6">
+            <div className="mb-4 flex items-center justify-between">
               <div>
                 <h3 className="text-lg font-extrabold text-[var(--text-primary)]">
-                  Cursor Heroes
+                  Player Characters &amp; Cursor Heroes
                 </h3>
                 <p className="text-xs text-[var(--text-muted)]">
-                  Balance: <strong className="text-[var(--amber-600)]">{progress.coins} coins</strong>
+                  3 free characters + 5 unlockable with tokens earned from tests, drills &amp; games
                 </p>
               </div>
               <button
@@ -874,67 +880,7 @@ export function TypingTestClient() {
                 <X className="h-4 w-4" />
               </button>
             </div>
-
-            <div className="mt-5 space-y-2.5">
-              {HERO_CATALOG.map((hero) => {
-                const owned = progress.unlockedHeroes.includes(hero.id);
-                const active = progress.settings.heroId === hero.id;
-                const canAfford = progress.coins >= hero.cost;
-                return (
-                  <div
-                    key={hero.id}
-                    className={`flex items-center justify-between rounded-2xl border p-3.5 transition-colors ${
-                      active
-                        ? "border-[var(--amber-500)] bg-[var(--bg-amber-soft)]"
-                        : "border-[var(--border-subtle)] bg-[var(--bg-page)]"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
-                        <HeroIcon id={hero.id} className="w-5 h-5" />
-                      </span>
-                      <div>
-                        <div className="text-sm font-bold text-[var(--text-primary)]">
-                          {hero.name}
-                        </div>
-                        <div className="text-[11px] text-[var(--text-muted)]">{hero.desc}</div>
-                      </div>
-                    </div>
-                    {active ? (
-                      <span className="rounded-full bg-[var(--amber-500)] px-3 py-1 text-[11px] font-bold text-white">
-                        Active
-                      </span>
-                    ) : owned ? (
-                      <button
-                        type="button"
-                        onClick={() => updateSettings({ heroId: hero.id })}
-                        className="btn-pill-secondary px-3 py-1 text-[11px]"
-                      >
-                        Equip
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={!canAfford}
-                        onClick={() => unlockHero(hero.id, hero.cost)}
-                        className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-bold ${
-                          canAfford
-                            ? "btn-pill-primary"
-                            : "cursor-not-allowed bg-[var(--bg-subtle)] text-[var(--text-muted)]"
-                        }`}
-                      >
-                        {canAfford ? (
-                          <Coins className="h-3 w-3" />
-                        ) : (
-                          <Lock className="h-3 w-3" />
-                        )}
-                        {hero.cost}
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+            <CharacterPicker />
           </div>
         </div>
       )}

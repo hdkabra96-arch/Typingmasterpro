@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Star, Target, Zap } from "lucide-react";
+import { ArrowRight, BookOpen, Lock, Star, Target, Zap } from "lucide-react";
 import { COURSES } from "@/lib/courses-data";
 import { LAYOUT_LABELS } from "@/lib/keyboard-data";
 import { useProgress } from "@/lib/progress-context";
@@ -11,7 +11,7 @@ import { KeyboardLayoutId } from "@/lib/types";
 const FILTERS: ("all" | KeyboardLayoutId)[] = ["all", "qwerty", "dvorak", "azerty", "qwertz"];
 
 export function CoursesCatalogClient() {
-  const { progress, hydrated } = useProgress();
+  const { progress, hydrated, user } = useProgress();
   const [filter, setFilter] = useState<"all" | KeyboardLayoutId>("all");
 
   const filtered =
@@ -71,6 +71,31 @@ export function CoursesCatalogClient() {
           </div>
         </div>
       </div>
+
+      {/* Login required notice for guests */}
+      {hydrated && !user && (
+        <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-2xl border border-[var(--amber-500)]/45 bg-[var(--bg-amber-soft)] px-5 py-4 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--amber-500)] text-white">
+              <Lock className="h-4 w-4" />
+            </span>
+            <div className="text-sm">
+              <strong className="text-[var(--text-primary)]">Login required to open courses.</strong>{" "}
+              <span className="text-[var(--text-secondary)]">
+                All courses are 100% free — sign in to save your badges and track every lesson.
+              </span>
+            </div>
+          </div>
+          <div className="flex shrink-0 gap-2">
+            <Link href="/login?next=/courses" className="btn-pill-primary px-5 py-2 text-xs">
+              Log In
+            </Link>
+            <Link href="/signup?next=/courses" className="btn-pill-secondary px-5 py-2 text-xs">
+              Sign Up Free
+            </Link>
+          </div>
+        </div>
+      )}
 
       {/* Layout Filters */}
       <div className="mt-8 flex flex-wrap gap-2">
@@ -148,8 +173,17 @@ export function CoursesCatalogClient() {
                   />
                 </div>
                 <div className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[var(--text-primary)] group-hover:gap-2.5 transition-all">
-                  {doneCount > 0 ? "Continue Course" : "Start Course"}
-                  <ArrowRight className="h-4 w-4 text-[var(--amber-500)]" />
+                  {hydrated && !user ? (
+                    <>
+                      <Lock className="h-3.5 w-3.5 text-[var(--amber-500)]" />
+                      Log in to start
+                    </>
+                  ) : (
+                    <>
+                      {doneCount > 0 ? "Continue Course" : "Start Course"}
+                      <ArrowRight className="h-4 w-4 text-[var(--amber-500)]" />
+                    </>
+                  )}
                 </div>
               </div>
             </Link>

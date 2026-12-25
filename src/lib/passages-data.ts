@@ -303,3 +303,43 @@ export function repeatPassageToLength(text: string, minChars: number): string {
   }
   return result;
 }
+
+/**
+ * Builds a multi-paragraph typing passage from DISTINCT passages in the same language
+ * so users never see the same paragraph repeating back-to-back on 1/2/5 minute tests.
+ */
+export function buildNonRepeatingText(
+  language: LanguageCode,
+  firstPassage: Passage,
+  minChars: number
+): string {
+  const sameLang = PASSAGES.filter((p) => p.language === language && p.id !== firstPassage.id);
+  const enExtras =
+    language === "en"
+      ? []
+      : PASSAGES.filter((p) => p.language === "en" && p.id !== firstPassage.id);
+
+  // Deterministic-feeling shuffle per call using Fisher-Yates
+  const shuffle = <T,>(arr: T[]): T[] => {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  };
+
+  const pool = [...shuffle(sameLang), ...shuffle(enExtras)];
+  const parts: string[] = [firstPassage.text];
+  let total = firstPassage.text.length;
+  let idx = 0;
+
+  while (total < minChars && pool.length > 0) {
+    const next = pool[idx % pool.length];
+    parts.push(next.text);
+    total += next.text.length + 1;
+    idx += 1;
+  }
+
+  return parts.join(" ");
+}
