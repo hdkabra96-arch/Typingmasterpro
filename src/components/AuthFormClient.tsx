@@ -158,7 +158,31 @@ export function AuthFormClient({ mode }: { mode: "login" | "signup" }) {
       setErrorMsg("Supabase keys are not configured yet.");
       return;
     }
-    if (googleEnabled === false) {
+
+    // Always verify Google OAuth is enabled before redirecting so users never hit Supabase's raw JSON error
+    let isEnabled = googleEnabled;
+    if (isEnabled === null) {
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      if (url && key) {
+        try {
+          const r = await fetch(`${url}/auth/v1/settings`, {
+            headers: { apikey: key, Authorization: `Bearer ${key}` },
+          });
+          if (r.ok) {
+            const data = await r.json();
+            if (typeof data?.external?.google === "boolean") {
+              isEnabled = data.external.google;
+              setGoogleEnabled(data.external.google);
+            }
+          }
+        } catch {
+          // ignore
+        }
+      }
+    }
+
+    if (isEnabled === false) {
       setErrorMsg(
         "Google Sign-In is turned OFF in your Supabase Dashboard right now. Use Email & Password below, or turn on Google under Supabase → Authentication → Sign In / Providers → Google (with your Google Cloud Client ID & Secret)."
       );
