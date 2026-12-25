@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, ChevronDown, Coins, Flame, Menu, Moon, Sun, User as UserIcon, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Coins, Flame, Lock, Menu, Moon, Sun, User as UserIcon, X } from "lucide-react";
 import { useProgress } from "@/lib/progress-context";
 
 const NAV_ITEMS = [
@@ -81,17 +81,19 @@ export function SiteHeader() {
         <nav className="hidden items-center gap-6 lg:flex">
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.href);
+            const isLocked = hydrated && !user && item.href !== "/" && item.href !== "/typing-test";
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative py-2 text-[14.5px] font-semibold transition-colors ${
+                className={`relative inline-flex items-center gap-1 py-2 text-[14.5px] font-semibold transition-colors ${
                   active
                     ? "text-[var(--text-primary)]"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {item.label}
+                {isLocked && <Lock className="h-3 w-3 text-[var(--text-muted)]" />}
                 {active && (
                   <span className="absolute inset-x-0 bottom-0 h-[2.5px] rounded-full bg-[var(--amber-500)]" />
                 )}
