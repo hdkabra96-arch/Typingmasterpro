@@ -16,6 +16,7 @@ const NAV_ITEMS = [
 ];
 
 const TOOLS_MENU = [
+  { href: "/indic-typing", label: "Hindi & Gujarati", desc: "InScript + Phonetic practice" },
   { href: "/learn", label: "Touch Typing Guide", desc: "Posture & finger zone map" },
   { href: "/keyboard-test", label: "Keyboard Test", desc: "Hardware check & 9 sounds" },
   { href: "/word-counter", label: "Word Counter", desc: "Live count & top keywords" },
@@ -66,6 +67,7 @@ export function SiteHeader() {
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
   const isToolsActive =
+    pathname.startsWith("/indic-typing") ||
     pathname.startsWith("/learn") ||
     pathname.startsWith("/keyboard-test") ||
     pathname.startsWith("/word-counter") ||

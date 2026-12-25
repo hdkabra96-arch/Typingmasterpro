@@ -97,6 +97,29 @@ export function CoursesCatalogClient() {
         </div>
       )}
 
+      {/* Featured Hindi & Gujarati Practice Card */}
+      <Link
+        href="/indic-typing"
+        className="mt-6 flex flex-col items-start justify-between gap-4 rounded-2xl border border-[var(--amber-500)]/50 bg-gradient-to-r from-[var(--bg-amber-soft)] to-[var(--bg-surface)] p-5 transition-all hover:border-[var(--amber-500)] sm:flex-row sm:items-center"
+      >
+        <div>
+          <span className="rounded-full bg-[var(--amber-500)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+            New · InScript + Phonetic
+          </span>
+          <h2 className="mt-2 text-lg font-extrabold text-[var(--text-primary)]">
+            Hindi (हिन्दी) &amp; Gujarati (ગુજરાતી) Practice Lab
+          </h2>
+          <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+            Practice both Indian languages right on your English keyboard — toggle between Exam
+            InScript mode and Easy Phonetic mode.
+          </p>
+        </div>
+        <span className="btn-pill-primary shrink-0 px-5 py-2.5 text-xs">
+          Open Practice Lab
+          <ArrowRight className="h-3.5 w-3.5" />
+        </span>
+      </Link>
+
       {/* Layout Filters */}
       <div className="mt-8 flex flex-wrap gap-2">
         {FILTERS.map((f) => (

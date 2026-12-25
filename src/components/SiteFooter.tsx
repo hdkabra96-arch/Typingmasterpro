@@ -20,6 +20,7 @@ const COLUMNS = [
   {
     title: "Resources",
     links: [
+      { label: "Hindi & Gujarati", href: "/indic-typing" },
       { label: "Touch Typing Guide", href: "/learn" },
       { label: "Keyboard Tester", href: "/keyboard-test" },
       { label: "Word Counter", href: "/word-counter" },

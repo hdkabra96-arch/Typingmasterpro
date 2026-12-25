@@ -183,6 +183,14 @@
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+.font-indic-hi {
+  font-family: var(--font-devanagari), "Noto Sans Devanagari", system-ui, sans-serif;
+}
+
+.font-indic-gu {
+  font-family: var(--font-gujarati), "Noto Sans Gujarati", system-ui, sans-serif;
+}
+
 @keyframes caret-blink {
   0%, 48% { opacity: 1; }
   50%, 100% { opacity: 0.25; }
